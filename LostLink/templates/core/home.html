@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}LostLink | Lost & Found{% endblock %}
+{% block content %}
+<section class="hero mb-5"><div class="row align-items-center"><div class="col-lg-8">
+ <span class="badge bg-info text-dark mb-3">Community-powered lost & found</span><h1 class="display-4 fw-bold">Lost something?<br>Let's bring it back.</h1>
+ <p class="lead opacity-75">Report lost and found items, discover potential matches, and complete verified handovers with a transparent history.</p>
+ <a class="btn btn-light btn-lg me-2" href="{% url 'report_create' %}">Submit a report</a><a class="btn btn-outline-light btn-lg" href="{% url 'signup' %}">Join LostLink</a>
+ </div><div class="col-lg-4 text-center display-1">🔎</div></div></section>
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="fw-bold mb-0">Recently approved reports</h2><p class="muted">Only admin-approved reports appear publicly.</p></div></div>
+<div class="row g-3">{% for r in recent %}<div class="col-md-6 col-lg-4"><div class="card h-100">
+ {% if r.image %}<img src="{{ r.image.url }}" class="card-img-top" style="height:190px;object-fit:cover;border-radius:18px 18px 0 0">{% endif %}
+ <div class="card-body"><span class="badge {% if r.report_type == 'LOST' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ r.get_report_type_display }}</span>
+ <h5 class="mt-2">{{ r.title }}</h5><p class="muted mb-1">{{ r.category }} · {{ r.location }}</p><p>{{ r.description|truncatewords:18 }}</p>
+ <a href="{% url 'report_detail' r.pk %}" class="btn btn-sm btn-primary">View report</a></div></div></div>
+ {% empty %}<div class="col-12"><div class="card p-4 text-center muted">No public reports yet. Be the first to submit one.</div></div>{% endfor %}</div>
+{% endblock %}

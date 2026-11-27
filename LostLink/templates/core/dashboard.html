@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}<div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="fw-bold">Your dashboard</h1><p class="muted">Welcome, {{ user.first_name|default:user.username }}.</p></div><a class="btn btn-primary" href="{% url 'report_create' %}">＋ New report</a></div>
+<div class="card p-4 mb-4"><h4>Your reports</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Date</th></tr></thead><tbody>
+{% for r in reports %}<tr><td>{{ r.title }}</td><td>{{ r.get_report_type_display }}</td><td><span class="badge text-bg-secondary">{{ r.get_status_display }}</span></td><td>{{ r.created_at|date:"d M Y" }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">You have not submitted any reports.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="card p-4"><h4>Potential matches</h4>{% for m in matches %}<div class="border-bottom py-2"><strong>{{ m.report_a.title }}</strong> ↔ <strong>{{ m.report_b.title }}</strong><span class="badge text-bg-info ms-2">{{ m.score }}% match</span></div>{% empty %}<p class="muted mb-0">Matches will appear here when compatible approved reports exist.</p>{% endfor %}</div>
+
+<div class="card p-4 mt-4"><h4>Claim & handover progress</h4>
+{% for h in handovers %}<div class="d-flex flex-wrap justify-content-between align-items-center border-bottom py-3">
+<div><strong>{{ h.report.title }}</strong><div class="muted">Claimant: {{ h.claimant.username }} · {{ h.state }}</div></div>
+<div><a class="btn btn-sm btn-outline-primary" href="{% url 'custody_history' h.pk %}">View custody history</a>
+{% if h.state == 'APPROVED' and h.claimant_id == user.id %}<a class="btn btn-sm btn-primary" href="{% url 'request_otp' h.pk %}">Verify handover</a>{% endif %}</div></div>
+{% empty %}<p class="muted mb-0">No claim or handover activity yet.</p>{% endfor %}</div>
+{% endblock %}
